@@ -1,6 +1,6 @@
 import "./TeamModal.css";
 
-function TeamModal({ team, onClose }) {
+function TeamModal({ team, onClose, onEdit, onDelete }) {
     if (!team) {
         return null;
     }
@@ -38,6 +38,24 @@ function TeamModal({ team, onClose }) {
                         <strong>Championships</strong>
                         {team.championships}
                     </p>
+                </div>
+
+                <div className="team-modal-actions">
+                    <button
+                        className="team-modal-edit"
+                        type="button"
+                        onClick={() => onEdit(team)}
+                    >
+                        Edit Team
+                    </button>
+
+                    <button
+                        className="team-modal-delete"
+                        type="button"
+                        onClick={() => onDelete(team)}
+                    >
+                        Delete Team
+                    </button>
                 </div>
             </section>
         </div>

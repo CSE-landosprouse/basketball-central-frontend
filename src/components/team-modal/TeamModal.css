@@ -89,3 +89,41 @@
         grid-template-columns: 1fr;
     }
 }
+
+.team-modal-actions {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.team-modal-actions button {
+    padding: 13px;
+    border: 0;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.team-modal-edit {
+    background-color: #101a9b;
+}
+
+.team-modal-edit:hover {
+    background-color: #ff6b16;
+}
+
+.team-modal-delete {
+    background-color: #b91c1c;
+}
+
+.team-modal-delete:hover {
+    background-color: #7f1d1d;
+}
+
+@media (max-width: 450px) {
+    .team-modal-actions {
+        grid-template-columns: 1fr;
+    }
+}

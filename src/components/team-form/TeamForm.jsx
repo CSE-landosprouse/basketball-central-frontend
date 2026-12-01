@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./TeamForm.css";
 
 const initialFormData = {
@@ -10,11 +10,36 @@ const initialFormData = {
     logo: ""
 };
 
-function TeamForm({ onAddTeam }) {
+function TeamForm({
+    onAddTeam,
+    onUpdateTeam,
+    teamToEdit,
+    onCancelEdit
+}) {
     const [formData, setFormData] = useState(initialFormData);
     const [message, setMessage] = useState("");
     const [isError, setIsError] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const isEditing = Boolean(teamToEdit);
+
+    useEffect(() => {
+        if (teamToEdit) {
+            setFormData({
+                name: teamToEdit.name,
+                city: teamToEdit.city,
+                conference: teamToEdit.conference,
+                arena: teamToEdit.arena,
+                championships: String(teamToEdit.championships),
+                logo: teamToEdit.logo
+            });
+        } else {
+            setFormData(initialFormData);
+        }
+
+        setMessage("");
+        setIsError(false);
+    }, [teamToEdit]);
 
     function handleChange(event) {
         const { name, value } = event.target;
@@ -68,21 +93,28 @@ function TeamForm({ onAddTeam }) {
             return;
         }
 
+        const teamData = {
+            ...formData,
+            name: formData.name.trim(),
+            city: formData.city.trim(),
+            arena: formData.arena.trim(),
+            championships: Number(formData.championships),
+            logo: formData.logo.trim()
+        };
+
         setIsSubmitting(true);
         setMessage("");
 
         try {
-            await onAddTeam({
-                ...formData,
-                name: formData.name.trim(),
-                city: formData.city.trim(),
-                arena: formData.arena.trim(),
-                championships: Number(formData.championships),
-                logo: formData.logo.trim()
-            });
+            if (isEditing) {
+                await onUpdateTeam(teamToEdit._id, teamData);
+                setMessage("Team successfully updated.");
+            } else {
+                await onAddTeam(teamData);
+                setFormData(initialFormData);
+                setMessage("Team successfully added to Full Court.");
+            }
 
-            setFormData(initialFormData);
-            setMessage("Team successfully added to Full Court.");
             setIsError(false);
         } catch (error) {
             setMessage(error.message);
@@ -92,12 +124,20 @@ function TeamForm({ onAddTeam }) {
         }
     }
 
+    function handleCancel() {
+        onCancelEdit();
+    }
+
     return (
         <section className="team-form-section">
             <div className="team-form-heading">
-                <p>EXPAND THE LEAGUE</p>
-                <h2>Add a Team</h2>
-                <span>Add an NBA team to the live Full Court team list.</span>
+                <p>{isEditing ? "UPDATE TEAM DETAILS" : "EXPAND THE LEAGUE"}</p>
+                <h2>{isEditing ? `Edit ${teamToEdit.name}` : "Add a Team"}</h2>
+                <span>
+                    {isEditing
+                        ? "Update the team information, then save your changes."
+                        : "Add an NBA team to the live Full Court team list."}
+                </span>
             </div>
 
             <form className="team-form" onSubmit={handleSubmit} noValidate>
@@ -180,9 +220,25 @@ function TeamForm({ onAddTeam }) {
                     />
                 </label>
 
-                <button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Adding Team..." : "Add Team"}
-                </button>
+                <div className="team-form-actions">
+                    <button type="submit" disabled={isSubmitting}>
+                        {isSubmitting
+                            ? "Saving..."
+                            : isEditing
+                                ? "Save Changes"
+                                : "Add Team"}
+                    </button>
+
+                    {isEditing && (
+                        <button
+                            className="team-form-cancel"
+                            type="button"
+                            onClick={handleCancel}
+                        >
+                            Cancel Edit
+                        </button>
+                    )}
+                </div>
 
                 {message && (
                     <p

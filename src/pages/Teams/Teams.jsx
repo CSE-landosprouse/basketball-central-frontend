@@ -11,6 +11,9 @@ function Teams() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
     const [selectedTeam, setSelectedTeam] = useState(null);
+    const [teamToEdit, setTeamToEdit] = useState(null);
+    const [actionMessage, setActionMessage] = useState("");
+    const [actionIsError, setActionIsError] = useState(false);
 
     useEffect(() => {
         async function getTeams() {
@@ -51,6 +54,86 @@ function Teams() {
         setTeams((currentTeams) => [...currentTeams, data.team]);
     }
 
+    async function updateTeam(teamId, updatedTeamData) {
+        const response = await fetch(`${apiUrl}/${teamId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updatedTeamData)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to update this team.");
+        }
+
+        setTeams((currentTeams) =>
+            currentTeams.map((team) =>
+                team._id === teamId ? data.team : team
+            )
+        );
+
+        setTeamToEdit(null);
+        setActionMessage(`${data.team.name} was successfully updated.`);
+        setActionIsError(false);
+    }
+
+    async function deleteTeam(team) {
+        const shouldDelete = window.confirm(
+            `Delete ${team.name} from the Full Court team list?`
+        );
+
+        if (!shouldDelete) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${apiUrl}/${team._id}`, {
+                method: "DELETE"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to delete this team.");
+            }
+
+            setTeams((currentTeams) =>
+                currentTeams.filter((currentTeam) =>
+                    currentTeam._id !== team._id
+                )
+            );
+
+            setSelectedTeam(null);
+
+            if (teamToEdit?._id === team._id) {
+                setTeamToEdit(null);
+            }
+
+            setActionMessage(`${data.team.name} was successfully deleted.`);
+            setActionIsError(false);
+        } catch (error) {
+            setActionMessage(error.message);
+            setActionIsError(true);
+        }
+    }
+
+    function beginEdit(team) {
+        setSelectedTeam(null);
+        setTeamToEdit(team);
+        setActionMessage("");
+
+        setTimeout(() => {
+            const form = document.querySelector(".team-form-section");
+            form?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }, 0);
+    }
+
     const easternTeams = teams.filter(
         (team) => team.conference === "Eastern Conference"
     );
@@ -73,6 +156,16 @@ function Teams() {
 
             {error && (
                 <p className="teams-message teams-error">{error}</p>
+            )}
+
+            {actionMessage && (
+                <p
+                    className={`teams-message ${
+                        actionIsError ? "teams-error" : "teams-success"
+                    }`}
+                >
+                    {actionMessage}
+                </p>
             )}
 
             {!isLoading && !error && (
@@ -105,13 +198,20 @@ function Teams() {
                         </div>
                     </section>
 
-                    <TeamForm onAddTeam={addTeam} />
+                    <TeamForm
+                        onAddTeam={addTeam}
+                        onUpdateTeam={updateTeam}
+                        teamToEdit={teamToEdit}
+                        onCancelEdit={() => setTeamToEdit(null)}
+                    />
                 </>
             )}
 
             <TeamModal
                 team={selectedTeam}
                 onClose={() => setSelectedTeam(null)}
+                onEdit={beginEdit}
+                onDelete={deleteTeam}
             />
         </main>
     );

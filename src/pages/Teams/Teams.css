@@ -57,3 +57,8 @@
         grid-template-columns: 1fr;
     }
 }
+
+.teams-success {
+    background-color: #dcfce7;
+    color: #166534;
+}

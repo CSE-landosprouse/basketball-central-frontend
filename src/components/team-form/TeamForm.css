@@ -111,3 +111,28 @@
         grid-template-columns: 1fr;
     }
 }
+
+.team-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+}
+
+.team-form-actions button {
+    flex: 1;
+}
+
+.team-form-cancel {
+    background-color: #64748b !important;
+}
+
+.team-form-cancel:hover,
+.team-form-cancel:focus-visible {
+    background-color: #475569 !important;
+}
+
+@media (max-width: 500px) {
+    .team-form-actions {
+        flex-direction: column;
+    }
+}

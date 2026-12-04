@@ -17,6 +17,9 @@ function TeamForm({
     onCancelEdit
 }) {
     const [formData, setFormData] = useState(initialFormData);
+    const [imageFile, setImageFile] = useState(null);
+    const [imagePreview, setImagePreview] = useState("");
+    const [fileInputKey, setFileInputKey] = useState(0);
     const [message, setMessage] = useState("");
     const [isError, setIsError] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,10 +36,15 @@ function TeamForm({
                 championships: String(teamToEdit.championships),
                 logo: teamToEdit.logo
             });
+
+            setImagePreview(teamToEdit.logo);
         } else {
             setFormData(initialFormData);
+            setImagePreview("");
         }
 
+        setImageFile(null);
+        setFileInputKey((currentKey) => currentKey + 1);
         setMessage("");
         setIsError(false);
     }, [teamToEdit]);
@@ -48,6 +56,27 @@ function TeamForm({
             ...formData,
             [name]: value
         });
+    }
+
+    function handleImageChange(event) {
+        const selectedFile = event.target.files[0];
+
+        if (!selectedFile) {
+            setImageFile(null);
+            setImagePreview(teamToEdit ? teamToEdit.logo : "");
+            return;
+        }
+
+        if (!selectedFile.type.startsWith("image/")) {
+            setMessage("Please choose an image file.");
+            setIsError(true);
+            return;
+        }
+
+        setImageFile(selectedFile);
+        setImagePreview(URL.createObjectURL(selectedFile));
+        setMessage("");
+        setIsError(false);
     }
 
     function validateForm() {
@@ -73,10 +102,8 @@ function TeamForm({
             return "Championships must be a whole number from 0 to 30.";
         }
 
-        try {
-            new URL(formData.logo);
-        } catch {
-            return "Please enter a valid logo URL.";
+        if (!isEditing && !imageFile) {
+            return "Please upload a team logo image.";
         }
 
         return "";
@@ -93,14 +120,18 @@ function TeamForm({
             return;
         }
 
-        const teamData = {
-            ...formData,
-            name: formData.name.trim(),
-            city: formData.city.trim(),
-            arena: formData.arena.trim(),
-            championships: Number(formData.championships),
-            logo: formData.logo.trim()
-        };
+        const teamData = new FormData();
+
+        teamData.append("name", formData.name.trim());
+        teamData.append("city", formData.city.trim());
+        teamData.append("conference", formData.conference);
+        teamData.append("arena", formData.arena.trim());
+        teamData.append("championships", Number(formData.championships));
+        teamData.append("logo", formData.logo);
+
+        if (imageFile) {
+            teamData.append("image", imageFile);
+        }
 
         setIsSubmitting(true);
         setMessage("");
@@ -112,6 +143,9 @@ function TeamForm({
             } else {
                 await onAddTeam(teamData);
                 setFormData(initialFormData);
+                setImageFile(null);
+                setImagePreview("");
+                setFileInputKey((currentKey) => currentKey + 1);
                 setMessage("Team successfully added to Full Court.");
             }
 
@@ -135,8 +169,8 @@ function TeamForm({
                 <h2>{isEditing ? `Edit ${teamToEdit.name}` : "Add a Team"}</h2>
                 <span>
                     {isEditing
-                        ? "Update the team information, then save your changes."
-                        : "Add an NBA team to the live Full Court team list."}
+                        ? "Update the team information and optionally choose a new logo image."
+                        : "Add an NBA team and upload its logo image."}
                 </span>
             </div>
 
@@ -209,16 +243,26 @@ function TeamForm({
                 </label>
 
                 <label className="team-form-wide">
-                    Logo Image URL
+                    Team Logo Image
                     <input
-                        type="url"
-                        name="logo"
-                        value={formData.logo}
-                        onChange={handleChange}
-                        placeholder="https://example.com/team-logo.png"
-                        required
+                        key={fileInputKey}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        required={!isEditing}
                     />
+                    <span className="team-form-file-help">
+                        {isEditing
+                            ? "Choose a file only if you want to replace the current image."
+                            : "Choose an image file smaller than 5 MB."}
+                    </span>
                 </label>
+
+                {imagePreview && (
+                    <div className="team-form-preview">
+                        <img src={imagePreview} alt="Team logo preview" />
+                    </div>
+                )}
 
                 <div className="team-form-actions">
                     <button type="submit" disabled={isSubmitting}>

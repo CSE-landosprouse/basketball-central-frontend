@@ -136,3 +136,24 @@
         flex-direction: column;
     }
 }
+
+.team-form-file-help {
+    display: block;
+    margin-top: 7px;
+    color: #64748b;
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.team-form-preview {
+    grid-column: 1 / -1;
+    padding: 14px;
+    background-color: #ffffff;
+    text-align: center;
+}
+
+.team-form-preview img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+}

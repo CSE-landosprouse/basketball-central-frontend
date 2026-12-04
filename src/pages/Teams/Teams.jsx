@@ -36,13 +36,10 @@ function Teams() {
         getTeams();
     }, []);
 
-    async function addTeam(newTeamData) {
+    async function addTeam(teamData) {
         const response = await fetch(apiUrl, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(newTeamData)
+            body: teamData
         });
 
         const data = await response.json();
@@ -54,13 +51,10 @@ function Teams() {
         setTeams((currentTeams) => [...currentTeams, data.team]);
     }
 
-    async function updateTeam(teamId, updatedTeamData) {
+    async function updateTeam(teamId, teamData) {
         const response = await fetch(`${apiUrl}/${teamId}`, {
             method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(updatedTeamData)
+            body: teamData
         });
 
         const data = await response.json();
@@ -127,6 +121,7 @@ function Teams() {
 
         setTimeout(() => {
             const form = document.querySelector(".team-form-section");
+
             form?.scrollIntoView({
                 behavior: "smooth",
                 block: "start"
